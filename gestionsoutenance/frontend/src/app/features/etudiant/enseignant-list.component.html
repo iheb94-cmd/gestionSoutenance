@@ -1,0 +1,104 @@
+<section class="enseignant-list-container" aria-labelledby="enseignants-title">
+
+  <div class="page-header">
+    <div class="header-accent"></div>
+    <div class="header-text">
+      <h2 id="enseignants-title" class="page-title">Enseignants disponibles</h2>
+      <p class="page-subtitle">Sélectionnez un enseignant pour soumettre votre demande d'encadrement.</p>
+    </div>
+    @if (!loading() && !errorMessage() && enseignants().length > 0) {
+      <span class="count-badge">{{ enseignants().length }} disponibles</span>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="spinner-container" role="status" aria-live="polite">
+      <div class="spinner-ring"></div>
+      <p class="spinner-label">Chargement en cours…</p>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="state-card error-card" role="alert">
+      <span class="state-icon">✕</span>
+      <p>{{ errorMessage() }}</p>
+      <button class="retry-btn" (click)="loadEnseignants()">↺ Réessayer</button>
+    </div>
+  }
+
+  @if (!loading() && !errorMessage() && enseignants().length === 0) {
+    <div class="state-card empty-card">
+      <span class="empty-icon">🎓</span>
+      <h3>Aucun enseignant disponible</h3>
+      <p>Tous les enseignants ont atteint leur quota de 5 étudiants encadrés.</p>
+    </div>
+  }
+
+  @if (!loading() && !errorMessage() && enseignants().length > 0) {
+    <div class="table-wrap" role="region" aria-label="Liste des enseignants disponibles">
+      <table class="enseignants-table">
+        <thead>
+          <tr>
+            <th scope="col">Enseignant</th>
+            <th scope="col">Email</th>
+            <th scope="col">Quota</th>
+            <th scope="col" class="col-action">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (enseignant of enseignants(); track enseignant.id; let i = $index) {
+            <tr class="table-row">
+              <td class="cell-nom">
+                <span class="avatar" [ngClass]="getAvatarClass(i)">
+                  {{ enseignant.prenom[0] | uppercase }}{{ enseignant.nom[0] | uppercase }}
+                </span>
+                <span class="name-stack">
+                  <span class="name-full">{{ enseignant.prenom }} {{ enseignant.nom }}</span>
+                  <span class="name-dept">Département {{ enseignant.departementId }}</span>
+                </span>
+              </td>
+              <td>
+                <a class="cell-email" [href]="'mailto:' + enseignant.email" [title]="enseignant.email">
+                  {{ enseignant.email }}
+                </a>
+              </td>
+              <td class="cell-quota">
+                <div class="quota-wrap">
+                  <div class="quota-bar-bg">
+                    <div
+                      class="quota-bar-fill"
+                      [class.fill-ok]="enseignant.nbEtudiantsEncadres < 4"
+                      [class.fill-warn]="enseignant.nbEtudiantsEncadres === 4"
+                      [class.fill-full]="enseignant.nbEtudiantsEncadres >= 5"
+                      [style.width.%]="getQuotaPercent(enseignant.nbEtudiantsEncadres)"
+                    ></div>
+                  </div>
+                  <span
+                    class="quota-label"
+                    [class.text-ok]="enseignant.nbEtudiantsEncadres < 4"
+                    [class.text-warn]="enseignant.nbEtudiantsEncadres === 4"
+                    [class.text-full]="enseignant.nbEtudiantsEncadres >= 5"
+                  >
+                    {{ enseignant.nbEtudiantsEncadres }}/5
+                  </span>
+                </div>
+              </td>
+              <td class="col-action">
+                <a
+                  class="demande-btn"
+                  [routerLink]="['/etudiant/demande']"
+                  [queryParams]="{ enseignantId: enseignant.id }"
+                  [attr.aria-label]="'Soumettre une demande à ' + enseignant.prenom + ' ' + enseignant.nom"
+                  [class.btn-disabled]="enseignant.nbEtudiantsEncadres >= 5"
+                >
+                  Demande →
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</section>

@@ -1,0 +1,399 @@
+/* ─── Design tokens ─────────────────────────────────────────── */
+:host {
+  --c-bg:         #f7f6f3;
+  --c-surface:    #ffffff;
+  --c-border:     #e2ddd6;
+  --c-text:       #1a1a2e;
+  --c-text-muted: #6b6b7b;
+  --c-accent:     #2c5f8a;
+  --c-accent-dk:  #1e4266;
+  --c-error:      #991b1b;
+  --c-error-bg:   #fef2f2;
+  --c-bad-border: #fecaca;
+
+  /* Quota colours */
+  --c-ok:         #15803d;
+  --c-ok-bg:      #dcfce7;
+  --c-warn:       #92400e;
+  --c-warn-bg:    #fef3c7;
+  --c-full:       #991b1b;
+  --c-full-bg:    #fee2e2;
+
+  /* Avatar palette */
+  --av0: #3b82f6;
+  --av1: #8b5cf6;
+  --av2: #ec4899;
+  --av3: #f59e0b;
+  --av4: #10b981;
+
+  --radius:    10px;
+  --shadow-md: 0 4px 16px rgba(0,0,0,.08), 0 1px 4px rgba(0,0,0,.04);
+  --font-sans: 'DM Sans', 'Segoe UI', sans-serif;
+
+  display: block;
+  font-family: var(--font-sans);
+}
+
+/* ─── Layout ────────────────────────────────────────────────── */
+.enseignant-list-container {
+  min-height: 100vh;
+  background: var(--c-bg);
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+/* ─── Header ────────────────────────────────────────────────── */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 900px;
+  margin: 0 auto 2rem;
+}
+
+.header-accent {
+  flex-shrink: 0;
+  width: 4px;
+  height: 52px;
+  background: linear-gradient(180deg, var(--c-accent) 0%, #4a90c4 100%);
+  border-radius: 4px;
+  margin-top: 2px;
+}
+
+.header-text {
+  flex: 1;
+}
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--c-text);
+  margin: 0 0 .35rem;
+}
+
+.page-subtitle {
+  font-size: .875rem;
+  color: var(--c-text-muted);
+  margin: 0;
+}
+
+.count-badge {
+  flex-shrink: 0;
+  align-self: center;
+  background: var(--c-accent);
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  padding: .3rem .85rem;
+  border-radius: 20px;
+}
+
+/* ─── Loading ───────────────────────────────────────────────── */
+.spinner-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 4rem 0;
+}
+
+.spinner-ring {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--c-border);
+  border-top-color: var(--c-accent);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+
+.spinner-label {
+  color: var(--c-text-muted);
+  font-size: .875rem;
+  margin: 0;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ─── State cards ───────────────────────────────────────────── */
+.state-card {
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  padding: 2.5rem 2rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .75rem;
+  animation: fade-up .25s ease;
+}
+
+.state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.error-card .state-icon {
+  background: var(--c-error-bg);
+  color: var(--c-error);
+  border: 2px solid var(--c-bad-border);
+}
+
+.empty-icon {
+  font-size: 2.5rem;
+}
+
+.state-card h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--c-text);
+  margin: 0;
+}
+
+.state-card p {
+  font-size: .875rem;
+  color: var(--c-text-muted);
+  margin: 0;
+  line-height: 1.6;
+}
+
+.retry-btn {
+  margin-top: .5rem;
+  padding: .5rem 1.25rem;
+  background: transparent;
+  border: 1.5px solid var(--c-error);
+  color: var(--c-error);
+  border-radius: 7px;
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: background .15s;
+}
+
+.retry-btn:hover {
+  background: var(--c-error-bg);
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Table wrapper ─────────────────────────────────────────── */
+.table-wrap {
+  max-width: 900px;
+  margin: 0 auto;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  animation: fade-up .3s ease;
+}
+
+/* ─── Table ─────────────────────────────────────────────────── */
+.enseignants-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .9rem;
+}
+
+.enseignants-table thead {
+  background: #fafaf8;
+  border-bottom: 1.5px solid var(--c-border);
+}
+
+.enseignants-table th {
+  padding: .85rem 1.25rem;
+  text-align: left;
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--c-text-muted);
+}
+
+.enseignants-table tbody tr {
+  border-bottom: 1px solid var(--c-border);
+  transition: background .15s;
+}
+
+.enseignants-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.enseignants-table tbody tr:hover {
+  background: #fafaf8;
+}
+
+.enseignants-table td {
+  padding: 1rem 1.25rem;
+  vertical-align: middle;
+  color: var(--c-text);
+}
+
+/* ─── Cell: nom ─────────────────────────────────────────────── */
+.cell-nom {
+  display: flex;
+  align-items: center;
+  gap: .875rem;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: .75rem;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  letter-spacing: .03em;
+}
+
+.av-0 { background: var(--av0); }
+.av-1 { background: var(--av1); }
+.av-2 { background: var(--av2); }
+.av-3 { background: var(--av3); }
+.av-4 { background: var(--av4); }
+
+.name-stack {
+  display: flex;
+  flex-direction: column;
+  gap: .1rem;
+}
+
+.name-full {
+  font-weight: 600;
+  color: var(--c-text);
+  line-height: 1.2;
+}
+
+.name-dept {
+  font-size: .75rem;
+  color: var(--c-text-muted);
+}
+
+/* ─── Cell: email ───────────────────────────────────────────── */
+.cell-email {
+  color: var(--c-accent);
+  text-decoration: none;
+  font-size: .875rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 220px;
+  display: inline-block;
+  transition: color .15s;
+}
+
+.cell-email:hover {
+  color: var(--c-accent-dk);
+  text-decoration: underline;
+}
+
+/* ─── Cell: quota ───────────────────────────────────────────── */
+.cell-quota { min-width: 130px; }
+
+.quota-wrap {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+
+.quota-bar-bg {
+  flex: 1;
+  height: 6px;
+  background: var(--c-border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.quota-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width .4s ease;
+}
+
+.fill-ok   { background: var(--c-ok); }
+.fill-warn { background: var(--c-warn-bg); background: #f59e0b; }
+.fill-full { background: var(--c-full); }
+
+.quota-label {
+  font-size: .78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  min-width: 28px;
+  text-align: right;
+}
+
+.text-ok   { color: var(--c-ok); }
+.text-warn { color: #b45309; }
+.text-full { color: var(--c-full); }
+
+/* ─── Cell: action ──────────────────────────────────────────── */
+.col-action { text-align: right; }
+
+.demande-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: .45rem 1rem;
+  background: var(--c-accent);
+  color: #fff;
+  font-size: .8125rem;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  text-decoration: none;
+  border-radius: 7px;
+  transition: background .15s, transform .12s, box-shadow .15s;
+  box-shadow: 0 1px 4px rgba(44, 95, 138, .2);
+  white-space: nowrap;
+}
+
+.demande-btn:hover:not(.btn-disabled) {
+  background: var(--c-accent-dk);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(44, 95, 138, .28);
+}
+
+.demande-btn.btn-disabled {
+  background: var(--c-border);
+  color: var(--c-text-muted);
+  cursor: not-allowed;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+/* ─── Responsive ────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .page-header { flex-wrap: wrap; }
+
+  .enseignants-table th:nth-child(2),
+  .enseignants-table td:nth-child(2) {
+    display: none; /* hide email on small screens */
+  }
+
+  .enseignants-table th,
+  .enseignants-table td {
+    padding: .75rem .875rem;
+  }
+
+  .name-dept { display: none; }
+}

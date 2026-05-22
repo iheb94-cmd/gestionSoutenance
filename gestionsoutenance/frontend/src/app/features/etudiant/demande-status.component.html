@@ -1,0 +1,145 @@
+<section class="demande-status-container" aria-labelledby="statut-title">
+
+  <div class="page-header">
+    <div class="header-accent"></div>
+    <div class="header-text">
+      <h2 id="statut-title" class="page-title">Statut de ma demande d'encadrement</h2>
+      <p class="page-subtitle">Suivez l'avancement de votre demande en temps réel.</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="spinner-container" role="status" aria-live="polite">
+      <div class="spinner-ring"></div>
+      <p class="spinner-label">Chargement en cours…</p>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="state-card error-card" role="alert">
+      <span class="state-icon">✕</span>
+      <p>{{ errorMessage() }}</p>
+      <button class="retry-btn" (click)="loadDemande()">↺ Réessayer</button>
+    </div>
+  }
+
+  @if (!loading() && !errorMessage() && !demande()) {
+    <div class="state-card empty-card">
+      <div class="empty-illustration">
+        <span class="empty-icon">📋</span>
+      </div>
+      <h3>Aucune demande soumise</h3>
+      <p>Vous n'avez pas encore soumis de demande d'encadrement.</p>
+      <a class="action-btn primary" routerLink="/etudiant/demande">
+        Soumettre une demande →
+      </a>
+    </div>
+  }
+
+  @if (!loading() && !errorMessage() && demande()) {
+    <div class="demande-card" [attr.aria-label]="'Demande ' + statutLabel(demande()!.statut)">
+
+      <!-- Status header -->
+      <div class="card-header" [ngClass]="'header-' + demande()!.statut.toLowerCase()">
+        <div class="header-left">
+          <span class="status-icon-large">{{ statutIcon(demande()!.statut) }}</span>
+          <div>
+            <p class="status-label-sm">Statut de la demande</p>
+            <p class="status-label-lg">{{ statutLabel(demande()!.statut) }}</p>
+          </div>
+        </div>
+        <div class="status-pill" [ngClass]="'pill-' + demande()!.statut.toLowerCase()">
+          {{ demande()!.statut }}
+        </div>
+      </div>
+
+      <!-- Details -->
+      <div class="card-body">
+        <dl class="details-list">
+
+          <div class="detail-row">
+            <dt>
+              <span class="detail-icon">📁</span>
+              Titre du projet
+            </dt>
+            <dd class="dd-title">{{ demande()!.titreProjet }}</dd>
+          </div>
+
+          <div class="detail-row">
+            <dt>
+              <span class="detail-icon">👤</span>
+              Binôme 1
+            </dt>
+            <dd>{{ demande()!.nomBinome1 }}</dd>
+          </div>
+
+          @if (demande()!.nomBinome2) {
+            <div class="detail-row">
+              <dt>
+                <span class="detail-icon">👤</span>
+                Binôme 2
+              </dt>
+              <dd>{{ demande()!.nomBinome2 }}</dd>
+            </div>
+          }
+
+          <div class="detail-row">
+            <dt>
+              <span class="detail-icon">📅</span>
+              Date de soumission
+            </dt>
+            <dd>
+              <time [attr.datetime]="demande()!.createdAt">
+                {{ demande()!.createdAt | date:'dd/MM/yyyy à HH:mm' }}
+              </time>
+            </dd>
+          </div>
+
+        </dl>
+      </div>
+
+      <!-- Timeline indicator -->
+      <div class="progress-track">
+        <div class="step" [class.step-done]="true">
+          <div class="step-dot"></div>
+          <span>Soumise</span>
+        </div>
+        <div class="step-line" [class.line-done]="demande()!.statut !== 'EN_ATTENTE'"></div>
+        <div class="step" [class.step-done]="demande()!.statut !== 'EN_ATTENTE'" [class.step-active]="demande()!.statut === 'EN_ATTENTE'">
+          <div class="step-dot"></div>
+          <span>En attente</span>
+        </div>
+        <div class="step-line" [class.line-done]="demande()!.statut === 'ACCEPTEE' || demande()!.statut === 'REFUSEE'" [class.line-warn]="demande()!.statut === 'REFUSEE'"></div>
+        <div class="step"
+          [class.step-done]="demande()!.statut === 'ACCEPTEE'"
+          [class.step-warn]="demande()!.statut === 'REFUSEE'">
+          <div class="step-dot"></div>
+          <span>{{ demande()!.statut === 'REFUSEE' ? 'Refusée' : 'Acceptée' }}</span>
+        </div>
+      </div>
+
+      <!-- Footer CTA -->
+      @if (demande()!.statut === 'REFUSEE') {
+        <div class="card-footer footer-warn">
+          <div class="footer-message">
+            <span class="footer-icon">ℹ</span>
+            <p>Votre demande a été refusée. Vous pouvez soumettre une nouvelle demande.</p>
+          </div>
+          <a class="action-btn warn" routerLink="/etudiant/demande">Nouvelle demande →</a>
+        </div>
+      }
+
+      @if (demande()!.statut === 'ACCEPTEE') {
+        <div class="card-footer footer-success">
+          <div class="footer-message">
+            <span class="footer-icon">🎉</span>
+            <p>Félicitations ! Votre demande a été acceptée. Consultez les détails de votre soutenance.</p>
+          </div>
+          <a class="action-btn success" routerLink="/etudiant/soutenance">Voir ma soutenance →</a>
+        </div>
+      }
+
+    </div>
+  }
+
+</section>

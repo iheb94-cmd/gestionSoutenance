@@ -1,0 +1,6 @@
+<div class="spinner-wrapper" [class.spinner-inline]="diameter() <= 24" role="status" aria-label="Chargement en cours">
+  <mat-spinner
+    [diameter]="diameter()"
+    [strokeWidth]="strokeWidth()"
+  />
+</div>

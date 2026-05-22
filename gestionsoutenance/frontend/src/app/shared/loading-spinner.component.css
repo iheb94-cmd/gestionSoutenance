@@ -1,0 +1,13 @@
+.spinner-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+}
+
+/* When used inline (e.g. inside a button), remove padding */
+.spinner-wrapper.spinner-inline {
+  padding: 0;
+  display: inline-flex;
+  vertical-align: middle;
+}

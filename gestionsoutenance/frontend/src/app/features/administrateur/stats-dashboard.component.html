@@ -1,0 +1,127 @@
+<section class="stats-dashboard" aria-labelledby="stats-title">
+
+  <div class="page-header">
+    <div class="header-accent"></div>
+    <div class="header-text">
+      <h2 id="stats-title" class="page-title">Tableau de bord — Statistiques</h2>
+      <p class="page-subtitle">Vue d'ensemble des statistiques par département.</p>
+    </div>
+    <button
+      class="refresh-btn"
+      (click)="loadStats()"
+      [disabled]="loading()"
+      aria-label="Actualiser les statistiques"
+    >
+      <span class="refresh-icon" [class.spinning]="loading()">↻</span>
+      Actualiser
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="spinner-container" role="status" aria-live="polite">
+      <div class="spinner-ring"></div>
+      <p>Chargement des statistiques…</p>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="state-card error-card" role="alert">
+      <span class="state-icon error-icon">!</span>
+      <p>{{ errorMessage() }}</p>
+      <button class="retry-btn" (click)="loadStats()">Réessayer</button>
+    </div>
+  }
+
+  @if (!loading() && !errorMessage() && stats().length === 0) {
+    <div class="state-card empty-card" role="status" aria-live="polite">
+      <span class="state-icon">📊</span>
+      <h3>Aucune donnée disponible</h3>
+      <p>Aucun département n'a encore de données statistiques.</p>
+    </div>
+  }
+
+  @if (!loading() && !errorMessage() && stats().length > 0) {
+    <div class="kpi-row" aria-label="Indicateurs clés">
+      <div class="kpi-card">
+        <span class="kpi-value">{{ totalEtudiants() }}</span>
+        <span class="kpi-label">Étudiants</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-value">{{ totalSoutenances() }}</span>
+        <span class="kpi-label">Soutenances planifiées</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-value">{{ totalEnseignants() }}</span>
+        <span class="kpi-label">Enseignants actifs</span>
+      </div>
+      <div class="kpi-card kpi-taux">
+        <span class="kpi-value">{{ moyenneTaux() }}</span>
+        <span class="kpi-label">Taux moyen d'acceptation</span>
+      </div>
+    </div>
+
+    <div class="table-wrap" role="region" aria-label="Statistiques par département" tabindex="0">
+      <table class="stats-table" aria-label="Statistiques par département">
+        <thead>
+          <tr>
+            <th scope="col">Département</th>
+            <th scope="col" class="num-col">Étudiants</th>
+            <th scope="col" class="num-col">Soutenances</th>
+            <th scope="col" class="num-col">Enseignants actifs</th>
+            <th scope="col" class="num-col">Taux d'acceptation</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of stats(); track row.departementId) {
+            <tr>
+              <td class="cell-dept">
+                <span class="dept-dot"></span>
+                {{ row.nomDepartement }}
+              </td>
+              <td class="num-col">{{ row.nbEtudiants }}</td>
+              <td class="num-col">{{ row.nbSoutenancesPlanifiees }}</td>
+              <td class="num-col">{{ row.nbEnseignantsActifs }}</td>
+              <td class="num-col">
+                <span
+                  class="taux-badge"
+                  [class.high]="row.tauxAcceptation >= 0.7"
+                  [class.medium]="row.tauxAcceptation >= 0.4 && row.tauxAcceptation < 0.7"
+                  [class.low]="row.tauxAcceptation < 0.4"
+                >
+                  {{ formatTaux(row.tauxAcceptation) }}
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr class="summary-row">
+            <td class="cell-dept"><strong>Total / Moyenne</strong></td>
+            <td class="num-col"><strong>{{ totalEtudiants() }}</strong></td>
+            <td class="num-col"><strong>{{ totalSoutenances() }}</strong></td>
+            <td class="num-col"><strong>{{ totalEnseignants() }}</strong></td>
+            <td class="num-col">
+              <strong>
+                <span
+                  class="taux-badge"
+                  [class.high]="avgTaux() >= 0.7"
+                  [class.medium]="avgTaux() >= 0.4 && avgTaux() < 0.7"
+                  [class.low]="avgTaux() < 0.4"
+                >
+                  {{ moyenneTaux() }}
+                </span>
+              </strong>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="legend" aria-label="Légende du taux d'acceptation">
+      <span class="legend-item"><span class="taux-badge high">≥ 70 %</span> Élevé</span>
+      <span class="legend-item"><span class="taux-badge medium">40–69 %</span> Moyen</span>
+      <span class="legend-item"><span class="taux-badge low">&lt; 40 %</span> Faible</span>
+    </div>
+  }
+
+</section>

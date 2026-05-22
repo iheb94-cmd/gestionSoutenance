@@ -1,0 +1,275 @@
+<section class="user-management" aria-labelledby="user-mgmt-title">
+
+  <div class="page-header">
+    <div class="header-accent"></div>
+    <div class="header-text">
+      <h2 id="user-mgmt-title" class="page-title">Gestion des utilisateurs</h2>
+      <p class="page-subtitle">Gérez les enseignants et chefs de département de la plateforme.</p>
+    </div>
+    <button
+      class="add-btn"
+      (click)="toggleCreateForm()"
+      [attr.aria-expanded]="showCreateForm"
+      aria-controls="create-user-form-panel"
+    >
+      {{ showCreateForm ? '✕ Annuler' : '+ Ajouter un utilisateur' }}
+    </button>
+  </div>
+
+  <!-- ── Create form panel ── -->
+  @if (showCreateForm) {
+    <div id="create-user-form-panel" class="create-panel" role="region" aria-label="Formulaire de création d'utilisateur">
+      <div class="panel-header">
+        <span class="panel-title">Nouvel utilisateur</span>
+      </div>
+
+      <form [formGroup]="createForm" (ngSubmit)="submitCreate()" class="create-form" novalidate>
+
+        <div class="field-wrap full">
+          <label class="field-label" for="create-role">Rôle</label>
+          <div class="select-wrap">
+            <select formControlName="role" id="create-role" class="field-input" aria-label="Sélectionner le rôle">
+              @for (opt of roleOptions; track opt.value) {
+                <option [value]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+            <span class="select-arrow">▾</span>
+          </div>
+          @if (createForm.get('role')?.hasError('required') && createForm.get('role')?.touched) {
+            <span class="field-error">Le rôle est requis.</span>
+          }
+        </div>
+
+        <div class="form-row">
+          <div class="field-wrap">
+            <label class="field-label" for="create-nom">Nom</label>
+            <input class="field-input" formControlName="nom" id="create-nom" autocomplete="family-name" />
+            @if (createForm.get('nom')?.hasError('required') && createForm.get('nom')?.touched) {
+              <span class="field-error">Le nom est requis.</span>
+            }
+          </div>
+          <div class="field-wrap">
+            <label class="field-label" for="create-prenom">Prénom</label>
+            <input class="field-input" formControlName="prenom" id="create-prenom" autocomplete="given-name" />
+            @if (createForm.get('prenom')?.hasError('required') && createForm.get('prenom')?.touched) {
+              <span class="field-error">Le prénom est requis.</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field-wrap">
+            <label class="field-label" for="create-email">Email</label>
+            <input class="field-input" type="email" formControlName="email" id="create-email" autocomplete="email" />
+            @if (createForm.get('email')?.hasError('required') && createForm.get('email')?.touched) {
+              <span class="field-error">L'email est requis.</span>
+            }
+            @if (createForm.get('email')?.hasError('email') && createForm.get('email')?.touched) {
+              <span class="field-error">Veuillez saisir un email valide.</span>
+            }
+          </div>
+          <div class="field-wrap">
+            <label class="field-label" for="create-password">Mot de passe temporaire</label>
+            <input class="field-input" type="password" formControlName="password" id="create-password" autocomplete="new-password" />
+            @if (createForm.get('password')?.hasError('required') && createForm.get('password')?.touched) {
+              <span class="field-error">Le mot de passe est requis.</span>
+            }
+            @if (createForm.get('password')?.hasError('minlength') && createForm.get('password')?.touched) {
+              <span class="field-error">Minimum 8 caractères.</span>
+            }
+          </div>
+        </div>
+
+        <div class="field-wrap full">
+          <label class="field-label" for="create-dept">ID du département <span class="optional">(optionnel)</span></label>
+          <input class="field-input" type="number" formControlName="departementId" id="create-dept" min="1" />
+          <span class="field-hint">Laissez vide pour utiliser le département par défaut.</span>
+        </div>
+
+        @if (createError) {
+          <div class="inline-error" role="alert">
+            <span class="err-icon">!</span>
+            <span>{{ createError }}</span>
+          </div>
+        }
+
+        <div class="form-actions">
+          <button class="btn-primary" type="submit" [disabled]="createLoading" aria-label="Créer l'utilisateur">
+            @if (createLoading) {
+              <span class="btn-spinner"></span>
+            }
+            Créer
+          </button>
+          <button class="btn-ghost" type="button" (click)="toggleCreateForm()">Annuler</button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <!-- ── Loading ── -->
+  @if (loading()) {
+    <div class="spinner-container" role="status" aria-live="polite">
+      <div class="spinner-ring"></div>
+      <p>Chargement en cours…</p>
+    </div>
+  }
+
+  <!-- ── Error ── -->
+  @if (errorMessage()) {
+    <div class="state-card error-card" role="alert">
+      <span class="state-icon error-icon">!</span>
+      <p>{{ errorMessage() }}</p>
+      <button class="retry-btn" (click)="loadUsers()">Réessayer</button>
+    </div>
+  }
+
+  <!-- ── Empty ── -->
+  @if (!loading() && !errorMessage() && users().length === 0) {
+    <div class="state-card empty-card" role="status" aria-live="polite">
+      <span class="state-icon">👥</span>
+      <h3>Aucun utilisateur trouvé</h3>
+      <p>Cliquez sur « Ajouter un utilisateur » pour commencer.</p>
+    </div>
+  }
+
+  <!-- ── Table ── -->
+  @if (!loading() && !errorMessage() && users().length > 0) {
+    <div class="table-wrap" role="region" aria-label="Tableau des utilisateurs" tabindex="0">
+      <table class="users-table" aria-label="Liste des utilisateurs">
+        <thead>
+          <tr>
+            <th scope="col">Utilisateur</th>
+            <th scope="col">Email</th>
+            <th scope="col">Rôle</th>
+            <th scope="col" class="col-center">Département</th>
+            <th scope="col" class="col-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users(); track user.id) {
+            <tr [class.editing-row]="isEditing(user.id)">
+
+              <!-- Nom + Prénom -->
+              <td class="cell-user">
+                @if (isEditing(user.id)) {
+                  <div class="inline-inputs">
+                    <input
+                      class="inline-field"
+                      [formControl]="$any(editForm.get('nom'))"
+                      placeholder="Nom"
+                      aria-label="Nom"
+                    />
+                    <input
+                      class="inline-field"
+                      [formControl]="$any(editForm.get('prenom'))"
+                      placeholder="Prénom"
+                      aria-label="Prénom"
+                    />
+                    @if (editForm.get('nom')?.invalid && editForm.get('nom')?.touched) {
+                      <span class="field-error small">Nom requis</span>
+                    }
+                  </div>
+                } @else {
+                  <span class="avatar av-{{ user.id % 5 }}">
+                    {{ user.prenom[0] | uppercase }}{{ user.nom[0] | uppercase }}
+                  </span>
+                  <span class="user-name">{{ user.prenom }} {{ user.nom }}</span>
+                }
+              </td>
+
+              <!-- Email -->
+              <td>
+                @if (isEditing(user.id)) {
+                  <input
+                    class="inline-field"
+                    type="email"
+                    [formControl]="$any(editForm.get('email'))"
+                    placeholder="Email"
+                    aria-label="Email"
+                  />
+                  @if (editForm.get('email')?.invalid && editForm.get('email')?.touched) {
+                    <span class="field-error small">Email invalide</span>
+                  }
+                } @else {
+                  <a class="cell-email" [href]="'mailto:' + user.email">{{ user.email }}</a>
+                }
+              </td>
+
+              <!-- Rôle -->
+              <td>
+                <span class="role-badge" [class.chef]="user.role === 'CHEF_DEPT'">
+                  {{ getRoleLabel(user.role) }}
+                </span>
+              </td>
+
+              <!-- Département -->
+              <td class="col-center">{{ user.departementId ?? '—' }}</td>
+
+              <!-- Actions -->
+              <td class="col-actions">
+                @if (isEditing(user.id)) {
+                  <div class="action-btns">
+                    <button
+                      class="icon-btn save-btn"
+                      (click)="saveEdit(user)"
+                      [disabled]="isProcessing(user.id)"
+                      aria-label="Enregistrer les modifications"
+                      title="Enregistrer"
+                    >
+                      @if (isProcessing(user.id)) {
+                        <span class="btn-spinner sm"></span>
+                      } @else {
+                        ✓
+                      }
+                    </button>
+                    <button
+                      class="icon-btn cancel-btn"
+                      (click)="cancelEdit()"
+                      aria-label="Annuler les modifications"
+                      title="Annuler"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  @if (editError) {
+                    <div class="inline-error small" role="alert">
+                      <span class="err-icon">!</span>
+                      <span>{{ editError }}</span>
+                    </div>
+                  }
+                } @else {
+                  <div class="action-btns">
+                    <button
+                      class="icon-btn edit-btn"
+                      (click)="startEdit(user)"
+                      [disabled]="editingId !== null || isProcessing(user.id)"
+                      [attr.aria-label]="'Modifier ' + user.prenom + ' ' + user.nom"
+                      title="Modifier"
+                    >
+                      ✎
+                    </button>
+                    <button
+                      class="icon-btn delete-btn"
+                      (click)="confirmDelete(user)"
+                      [disabled]="editingId !== null || isProcessing(user.id)"
+                      [attr.aria-label]="'Supprimer ' + user.prenom + ' ' + user.nom"
+                      title="Supprimer"
+                    >
+                      @if (isProcessing(user.id)) {
+                        <span class="btn-spinner sm"></span>
+                      } @else {
+                        🗑
+                      }
+                    </button>
+                  </div>
+                }
+              </td>
+
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</section>

@@ -1,0 +1,119 @@
+<section class="soutenance-container" aria-labelledby="soutenance-title">
+
+  <div class="page-header">
+    <div class="header-left">
+      <h2 id="soutenance-title" class="page-title">Mes soutenances</h2>
+      <p class="page-subtitle">Consultez les soutenances auxquelles vous participez et votre role dans chaque jury.</p>
+    </div>
+    @if (!loading() && !errorMessage() && soutenances().length > 0) {
+      <span class="count-badge">{{ soutenances().length }} soutenance(s)</span>
+    }
+  </div>
+
+  <!-- Filter -->
+  <div class="filter-card">
+    <form [formGroup]="filterForm" (ngSubmit)="applyFilter()" class="filter-form" aria-label="Filtrer les soutenances par date">
+      <div class="field-group">
+        <label class="field-label" for="dateFilter">Filtrer par date</label>
+        <input
+          class="field-input"
+          type="date"
+          id="dateFilter"
+          formControlName="dateFilter"
+          aria-label="Date de soutenance"
+        />
+      </div>
+      <div class="filter-actions">
+        <button type="submit" class="btn-filter">Filtrer</button>
+        <button type="button" class="btn-reset" (click)="clearFilter()">Reinitialiser</button>
+      </div>
+    </form>
+  </div>
+
+  @if (loading()) {
+    <div class="spinner-container" role="status" aria-live="polite">
+      <div class="spinner-ring"></div>
+      <p>Chargement en cours...</p>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="state-card error-card" role="alert">
+      <span class="state-icon error-icon">!</span>
+      <p>{{ errorMessage() }}</p>
+    </div>
+  }
+
+  @if (!loading() && !errorMessage() && soutenances().length === 0) {
+    <div class="state-card empty-card" role="status" aria-live="polite">
+      <span class="state-icon">📅</span>
+      <h3>Aucune soutenance planifiee</h3>
+      <p>Vous ne participez a aucune soutenance pour le moment.</p>
+    </div>
+  }
+
+  @if (!loading() && !errorMessage() && soutenances().length > 0) {
+    <div class="soutenances-list" role="list" aria-label="Liste des soutenances">
+      @for (soutenance of soutenances(); track soutenance.id) {
+        <div class="soutenance-card" role="listitem" [attr.aria-label]="'Soutenance de ' + soutenance.nomEtudiant">
+
+          <div class="card-header" [ngClass]="'header-' + getRoleClass(getRoleInSoutenance(soutenance))">
+            <div class="card-header-left">
+              <span class="role-icon">{{ roleIcon(getRoleInSoutenance(soutenance)) }}</span>
+              <div>
+                <p class="card-student">{{ soutenance.nomEtudiant }}</p>
+                <div class="badges-row">
+                  <span class="role-badge" [ngClass]="'badge-' + getRoleClass(getRoleInSoutenance(soutenance))">
+                    {{ getRoleInSoutenance(soutenance) }}
+                  </span>
+                  <span class="type-badge" [ngClass]="soutenance.type === 'TECHNIQUE' ? 'badge-technique' : 'badge-finale'">
+                    {{ typeLabel(soutenance.type) }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="card-date-block">
+              <time [attr.datetime]="soutenance.dateSoutenance">
+                {{ soutenance.dateSoutenance | date:'dd/MM/yyyy' }}
+              </time>
+              <span class="card-time">{{ soutenance.heureDebut }} – {{ soutenance.heureFin }}</span>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <dl class="details-list">
+              <div class="detail-row">
+                <dt>Titre du projet</dt>
+                <dd>{{ soutenance.titreProjet }}</dd>
+              </div>
+              <div class="detail-row">
+                <dt>Salle</dt>
+                <dd>{{ soutenance.salle }}</dd>
+              </div>
+            </dl>
+
+            <div class="jury-section">
+              <p class="jury-title">Jury</p>
+              <div class="jury-grid">
+                <div class="jury-item">
+                  <span class="jury-role">Encadrant</span>
+                  <span class="jury-name">{{ soutenance.nomEncadrant }}</span>
+                </div>
+                <div class="jury-item">
+                  <span class="jury-role">Rapporteur</span>
+                  <span class="jury-name">{{ soutenance.nomRapporteur }}</span>
+                </div>
+                <div class="jury-item">
+                  <span class="jury-role">President du jury</span>
+                  <span class="jury-name">{{ soutenance.nomPresidentJury }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      }
+    </div>
+  }
+
+</section>

@@ -1,0 +1,19 @@
+<div class="unauthorized-container">
+  <mat-card class="unauthorized-card">
+    <mat-card-content>
+      <div class="icon-wrapper">
+        <mat-icon class="lock-icon" aria-hidden="true">lock</mat-icon>
+      </div>
+
+      <h1 class="title">Accès refusé</h1>
+      <p class="subtitle">
+        Vous n'avez pas les droits nécessaires pour accéder à cette page.
+      </p>
+
+      <button mat-flat-button color="primary" (click)="goBack()" class="back-btn">
+        <mat-icon>arrow_back</mat-icon>
+        Retour
+      </button>
+    </mat-card-content>
+  </mat-card>
+</div>

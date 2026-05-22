@@ -1,0 +1,282 @@
+<section class="enseignant-management" aria-labelledby="enseignant-title">
+
+  <div class="page-header">
+    <div class="header-text">
+      <h2 id="enseignant-title" class="page-title">Gestion des enseignants</h2>
+      <p class="page-subtitle">Gerez les enseignants de votre departement.</p>
+    </div>
+    <button
+      class="btn-primary"
+      (click)="toggleCreateForm()"
+      [attr.aria-expanded]="showCreateForm()"
+      aria-controls="create-form-panel"
+    >
+      {{ showCreateForm() ? 'Annuler' : '+ Ajouter un enseignant' }}
+    </button>
+  </div>
+
+  <!-- Create form panel -->
+  @if (showCreateForm()) {
+    <div id="create-form-panel" class="create-card" role="region" aria-label="Formulaire de creation d'enseignant">
+      <p class="create-card-title">Nouvel enseignant</p>
+      <form [formGroup]="createForm" (ngSubmit)="submitCreate()" class="create-form" novalidate>
+        <div class="form-row">
+          <div class="field-group">
+            <label class="field-label" for="create-nom">Nom <span class="required">*</span></label>
+            <input class="field-input" type="text" id="create-nom" formControlName="nom" autocomplete="family-name" />
+            @if (createForm.get('nom')?.hasError('required') && createForm.get('nom')?.touched) {
+              <span class="field-error">Le nom est requis.</span>
+            }
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="create-prenom">Prenom <span class="required">*</span></label>
+            <input class="field-input" type="text" id="create-prenom" formControlName="prenom" autocomplete="given-name" />
+            @if (createForm.get('prenom')?.hasError('required') && createForm.get('prenom')?.touched) {
+              <span class="field-error">Le prenom est requis.</span>
+            }
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field-group">
+            <label class="field-label" for="create-email">Email <span class="required">*</span></label>
+            <input class="field-input" type="email" id="create-email" formControlName="email" autocomplete="email" />
+            @if (createForm.get('email')?.hasError('required') && createForm.get('email')?.touched) {
+              <span class="field-error">L'email est requis.</span>
+            }
+            @if (createForm.get('email')?.hasError('email') && createForm.get('email')?.touched) {
+              <span class="field-error">Email invalide.</span>
+            }
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="create-password">Mot de passe temporaire <span class="required">*</span></label>
+            <input class="field-input" type="password" id="create-password" formControlName="password" autocomplete="new-password" />
+            @if (createForm.get('password')?.hasError('required') && createForm.get('password')?.touched) {
+              <span class="field-error">Le mot de passe est requis.</span>
+            }
+            @if (createForm.get('password')?.hasError('minlength') && createForm.get('password')?.touched) {
+              <span class="field-error">Minimum 8 caracteres.</span>
+            }
+          </div>
+        </div>
+
+        @if (createError()) {
+          <div class="alert-card alert-error" role="alert">
+            <span class="alert-icon">!</span>
+            <p>{{ createError() }}</p>
+          </div>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" [disabled]="createLoading()">
+            @if (createLoading()) {
+              <span class="btn-spinner"></span> Creation...
+            } @else {
+              Creer
+            }
+          </button>
+          <button type="button" class="btn-secondary" (click)="toggleCreateForm()">Annuler</button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="spinner-container" role="status" aria-live="polite">
+      <div class="spinner-ring"></div>
+      <p>Chargement en cours...</p>
+    </div>
+  }
+
+  <!-- Error -->
+  @if (errorMessage()) {
+    <div class="state-card error-card" role="alert">
+      <span class="state-icon error-icon">!</span>
+      <p>{{ errorMessage() }}</p>
+    </div>
+  }
+
+  <!-- Empty state -->
+  @if (!loading() && !errorMessage() && enseignants().length === 0) {
+    <div class="state-card empty-card">
+      <span class="state-icon">👥</span>
+      <h3>Aucun enseignant dans votre departement</h3>
+      <p>Cliquez sur "Ajouter un enseignant" pour commencer.</p>
+    </div>
+  }
+
+  <!-- Toast -->
+  @if (toastMessage()) {
+    <div class="toast" [ngClass]="toastType() === 'success' ? 'toast-success' : 'toast-error'" role="status" aria-live="polite">
+      {{ toastMessage() }}
+    </div>
+  }
+
+  <!-- Confirm delete modal -->
+  @if (deleteModal()) {
+    <div class="modal-overlay" role="dialog" aria-modal="true" [attr.aria-label]="deleteModal()!.title">
+      <div class="modal-box">
+        <p class="modal-title">{{ deleteModal()!.title }}</p>
+        <p class="modal-message">{{ deleteModal()!.message }}</p>
+        @if (deleteModal()!.conflictError) {
+          <div class="alert-card alert-error" role="alert">
+            <span class="alert-icon">!</span>
+            <p>{{ deleteModal()!.conflictError }}</p>
+          </div>
+        }
+        <div class="modal-actions">
+          @if (!deleteModal()!.conflictError) {
+            <button class="btn-danger" (click)="confirmDeleteAction()">Supprimer</button>
+          }
+          <button class="btn-secondary" (click)="closeDeleteModal()">
+            {{ deleteModal()!.conflictError ? 'Fermer' : 'Annuler' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Table -->
+  @if (!loading() && !errorMessage() && enseignants().length > 0) {
+    <div class="table-wrap" role="region" aria-label="Tableau des enseignants" tabindex="0">
+      <table class="enseignants-table" aria-label="Liste des enseignants">
+        <thead>
+          <tr>
+            <th scope="col">Nom</th>
+            <th scope="col">Prenom</th>
+            <th scope="col">Email</th>
+            <th scope="col">Encadres</th>
+            <th scope="col" class="col-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (enseignant of enseignants(); track enseignant.id) {
+            <tr [class.editing-row]="isEditing(enseignant.id)">
+
+              <!-- Nom -->
+              <td>
+                @if (isEditing(enseignant.id)) {
+                  <input class="inline-input" type="text" [formControl]="$any(editForm.get('nom'))" aria-label="Nom" />
+                  @if (editForm.get('nom')?.hasError('required') && editForm.get('nom')?.touched) {
+                    <span class="field-error">Requis</span>
+                  }
+                } @else {
+                  <span class="cell-nom">{{ enseignant.nom }}</span>
+                }
+              </td>
+
+              <!-- Prenom -->
+              <td>
+                @if (isEditing(enseignant.id)) {
+                  <input class="inline-input" type="text" [formControl]="$any(editForm.get('prenom'))" aria-label="Prenom" />
+                  @if (editForm.get('prenom')?.hasError('required') && editForm.get('prenom')?.touched) {
+                    <span class="field-error">Requis</span>
+                  }
+                } @else {
+                  {{ enseignant.prenom }}
+                }
+              </td>
+
+              <!-- Email -->
+              <td>
+                @if (isEditing(enseignant.id)) {
+                  <input class="inline-input" type="email" [formControl]="$any(editForm.get('email'))" aria-label="Email" />
+                  @if (editForm.get('email')?.hasError('required') && editForm.get('email')?.touched) {
+                    <span class="field-error">Requis</span>
+                  }
+                  @if (editForm.get('email')?.hasError('email') && editForm.get('email')?.touched) {
+                    <span class="field-error">Email invalide</span>
+                  }
+                } @else {
+                  <span class="cell-email" [title]="enseignant.email">{{ enseignant.email }}</span>
+                }
+              </td>
+
+              <!-- Quota -->
+              <td>
+                <div class="quota-wrap">
+                  <div class="quota-bar-bg">
+                    <div
+                      class="quota-bar-fill"
+                      [class.fill-ok]="(enseignant.nbEtudiantsEncadres) < 4"
+                      [class.fill-warn]="(enseignant.nbEtudiantsEncadres ) === 4"
+                      [class.fill-full]="(enseignant.nbEtudiantsEncadres ) >= 5"
+                      [style.width.%]="(enseignant.nbEtudiantsEncadres  / 5) * 100"
+                    ></div>
+                  </div>
+                  <span
+                    class="quota-label"
+                    [class.text-ok]="(enseignant.nbEtudiantsEncadres) < 4"
+                    [class.text-warn]="(enseignant.nbEtudiantsEncadres) === 4"
+                    [class.text-full]="(enseignant.nbEtudiantsEncadres) >= 5"
+                  >
+                    {{ enseignant.nbEtudiantsEncadres }}/5
+                  </span>
+                </div>
+              </td>
+
+              <!-- Actions -->
+              <td class="col-actions">
+                @if (isEditing(enseignant.id)) {
+                  <div class="action-buttons">
+                    <button
+                      class="icon-btn icon-btn-save"
+                      (click)="saveEdit(enseignant)"
+                      [disabled]="isProcessing(enseignant.id)"
+                      aria-label="Enregistrer les modifications"
+                      title="Enregistrer"
+                    >
+                      @if (isProcessing(enseignant.id)) {
+                        <span class="btn-spinner dark"></span>
+                      } @else {
+                        ✓
+                      }
+                    </button>
+                    <button
+                      class="icon-btn icon-btn-cancel"
+                      (click)="cancelEdit()"
+                      aria-label="Annuler les modifications"
+                      title="Annuler"
+                    >
+                      ✗
+                    </button>
+                  </div>
+                  @if (editError()) {
+                    <span class="field-error" role="alert">{{ editError() }}</span>
+                  }
+                } @else {
+                  <div class="action-buttons">
+                    <button
+                      class="icon-btn icon-btn-edit"
+                      (click)="startEdit(enseignant)"
+                      [disabled]="editingId() !== null || isProcessing(enseignant.id)"
+                      [attr.aria-label]="'Modifier ' + enseignant.prenom + ' ' + enseignant.nom"
+                      title="Modifier"
+                    >
+                      ✎
+                    </button>
+                    <button
+                      class="icon-btn icon-btn-delete"
+                      (click)="openDeleteModal(enseignant)"
+                      [disabled]="editingId() !== null || isProcessing(enseignant.id)"
+                      [attr.aria-label]="'Supprimer ' + enseignant.prenom + ' ' + enseignant.nom"
+                      title="Supprimer"
+                    >
+                      @if (isProcessing(enseignant.id)) {
+                        <span class="btn-spinner dark"></span>
+                      } @else {
+                        🗑
+                      }
+                    </button>
+                  </div>
+                }
+              </td>
+
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</section>

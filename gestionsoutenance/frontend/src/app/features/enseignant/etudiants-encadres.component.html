@@ -1,0 +1,94 @@
+<section class="etudiants-container" aria-labelledby="etudiants-title">
+
+  <div class="page-header">
+    <div class="header-left">
+      <h2 id="etudiants-title" class="page-title">Mes etudiants encadres</h2>
+      <p class="page-subtitle">Liste des etudiants dont vous assurez l'encadrement PFE.</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="spinner-container" role="status" aria-live="polite">
+      <div class="spinner-ring"></div>
+      <p>Chargement en cours...</p>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="state-card error-card" role="alert">
+      <span class="state-icon error-icon">!</span>
+      <p>{{ errorMessage() }}</p>
+      <button class="retry-btn" (click)="loadEtudiants()">Reessayer</button>
+    </div>
+  }
+
+  @if (!loading() && !errorMessage() && detail()) {
+
+    <div class="summary-card" [attr.aria-label]="encadrementCount + ' etudiants encadres sur 5 maximum'">
+      <div class="summary-count">
+        <span class="count-number">{{ encadrementCount }}</span>
+        <span class="count-denom">/5</span>
+      </div>
+      <div class="summary-info">
+        <p class="summary-title">Etudiants encadres</p>
+        <p class="summary-sub">
+          @if (encadrementCount === 0) {
+            Vous n'encadrez aucun etudiant pour le moment.
+          } @else if (encadrementCount < 5) {
+            Vous pouvez encore accepter {{ 5 - encadrementCount }} demande(s).
+          } @else {
+            Quota atteint — vous ne pouvez plus accepter de nouvelles demandes.
+          }
+        </p>
+      </div>
+      <div class="quota-bar-wrap">
+        <div class="quota-bar-bg">
+          <div
+            class="quota-bar-fill"
+            [class.fill-ok]="encadrementCount < 4"
+            [class.fill-warn]="encadrementCount === 4"
+            [class.fill-full]="encadrementCount >= 5"
+            [style.width.%]="(encadrementCount / 5) * 100"
+          ></div>
+        </div>
+      </div>
+    </div>
+
+    @if (etudiants.length === 0) {
+      <div class="state-card empty-card">
+        <span class="state-icon">🎓</span>
+        <h3>Aucun etudiant encadre</h3>
+        <p>Vous n'avez pas encore accepte de demande d'encadrement.</p>
+      </div>
+    }
+
+    @if (etudiants.length > 0) {
+      <div class="students-card">
+        <div class="students-card-header">
+          <p class="students-card-title">Liste des etudiants</p>
+          <span class="count-badge">{{ etudiants.length }} etudiant(s)</span>
+        </div>
+        <ul class="students-list" role="list" aria-label="Etudiants encadres">
+          @for (etudiant of etudiants; track etudiant.id; let last = $last) {
+            <li class="student-item" role="listitem" [class.no-border]="last">
+              <div class="student-avatar">
+                {{ etudiant.nomBinome1[0] | uppercase }}
+              </div>
+              <div class="student-info">
+                <p class="student-name">
+                  {{ etudiant.nomBinome1 }}
+                  @if (etudiant.nomBinome2) {
+                    <span class="binome-sep"> &amp; </span>{{ etudiant.nomBinome2 }}
+                  }
+                </p>
+                <p class="student-project">{{ etudiant.titreProjet }}</p>
+              </div>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
+  }
+
+</section>

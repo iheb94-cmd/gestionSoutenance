@@ -1,0 +1,131 @@
+<section class="demandes-container" aria-labelledby="demandes-title">
+
+  <div class="page-header">
+    <div class="header-left">
+      <h2 id="demandes-title" class="page-title">Demandes d'encadrement recues</h2>
+      <p class="page-subtitle">Gerez les demandes d'encadrement qui vous sont adressees.</p>
+    </div>
+    @if (!loading() && !errorMessage() && demandes().length > 0) {
+      <span class="count-badge">{{ demandes().length }} demande(s)</span>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="spinner-container" role="status" aria-live="polite">
+      <div class="spinner-ring"></div>
+      <p>Chargement en cours...</p>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="state-card error-card" role="alert">
+      <span class="state-icon error-icon">!</span>
+      <p>{{ errorMessage() }}</p>
+      <button class="retry-btn" (click)="loadDemandes()">Reessayer</button>
+    </div>
+  }
+
+  @if (!loading() && !errorMessage() && demandes().length === 0) {
+    <div class="state-card empty-card">
+      <span class="state-icon">—</span>
+      <h3>Aucune demande recue</h3>
+      <p>Vous n'avez pas encore recu de demande d'encadrement.</p>
+    </div>
+  }
+
+  @if (!loading() && !errorMessage() && demandes().length > 0) {
+    <div class="demandes-list" role="list" aria-label="Liste des demandes d'encadrement">
+      @for (demande of demandes(); track demande.id) {
+        <div
+          class="demande-card"
+          role="listitem"
+          [attr.aria-label]="'Demande de ' + demande.nomBinome1 + ' — ' + statutLabel(demande.statut)"
+        >
+          <div class="card-header" [ngClass]="'header-' + demande.statut.toLowerCase()">
+            <div class="card-header-left">
+              <span class="status-icon">{{ statutIcon(demande.statut) }}</span>
+              <div>
+                <p class="card-title">{{ demande.titreProjet }}</p>
+                <span class="status-badge" [ngClass]="'badge-' + demande.statut.toLowerCase()">
+                  {{ statutLabel(demande.statut) }}
+                </span>
+              </div>
+            </div>
+            <time class="card-date" [attr.datetime]="demande.createdAt">
+              {{ demande.createdAt | date:'dd/MM/yyyy' }}
+            </time>
+          </div>
+
+          <div class="card-body">
+            <dl class="details-list">
+              <div class="detail-row">
+                <dt>Binome 1</dt>
+                <dd>{{ demande.nomBinome1 }}</dd>
+              </div>
+              @if (demande.nomBinome2) {
+                <div class="detail-row">
+                  <dt>Binome 2</dt>
+                  <dd>{{ demande.nomBinome2 }}</dd>
+                </div>
+              }
+              @if (demande.descriptionProjet) {
+                <div class="detail-row">
+                  <dt>Description</dt>
+                  <dd class="description-text">{{ demande.descriptionProjet }}</dd>
+                </div>
+              }
+              <div class="detail-row">
+                <dt>Soumise le</dt>
+                <dd>
+                  <time [attr.datetime]="demande.createdAt">
+                    {{ demande.createdAt | date:'dd/MM/yyyy à HH:mm' }}
+                  </time>
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          @if (demande.statut === 'EN_ATTENTE') {
+            <div class="card-footer">
+              <button
+                class="btn-accept"
+                [disabled]="isProcessing(demande.id)"
+                (click)="accepter(demande)"
+                [attr.aria-label]="'Accepter la demande de ' + demande.nomBinome1"
+              >
+                @if (isProcessing(demande.id)) {
+                  <span class="btn-spinner"></span>
+                } @else {
+                  ✓
+                }
+                Accepter
+              </button>
+              <button
+                class="btn-refuse"
+                [disabled]="isProcessing(demande.id)"
+                (click)="refuser(demande)"
+                [attr.aria-label]="'Refuser la demande de ' + demande.nomBinome1"
+              >
+                @if (isProcessing(demande.id)) {
+                  <span class="btn-spinner"></span>
+                } @else {
+                  ✗
+                }
+                Refuser
+              </button>
+            </div>
+          }
+
+        </div>
+      }
+    </div>
+  }
+
+
+  @if (toastMessage()) {
+    <div class="toast" [ngClass]="toastType() === 'success' ? 'toast-success' : 'toast-error'" role="status" aria-live="polite">
+      {{ toastMessage() }}
+    </div>
+  }
+
+</section>

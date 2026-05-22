@@ -1,0 +1,152 @@
+<section class="soutenance-container" aria-labelledby="soutenance-title">
+
+  <div class="page-header">
+    <div class="header-accent"></div>
+    <div class="header-text">
+      <h2 id="soutenance-title" class="page-title">Ma soutenance</h2>
+      <p class="page-subtitle">Consultez les détails de votre soutenance planifiée.</p>
+    </div>
+  </div>
+
+  <!-- Date filter -->
+  <div class="filter-card">
+    <form
+      [formGroup]="filterForm"
+      (ngSubmit)="applyFilter()"
+      class="filter-form"
+      aria-label="Filtrer les soutenances par date"
+    >
+      <div class="filter-field-wrap">
+        <label class="filter-label" for="dateFilter">
+          <span class="filter-icon">📅</span>
+          Filtrer par date
+        </label>
+        <input
+          class="filter-input"
+          type="date"
+          id="dateFilter"
+          formControlName="dateFilter"
+          aria-label="Date de soutenance"
+        />
+      </div>
+      <div class="filter-actions">
+        <button class="btn-filter" type="submit">Filtrer</button>
+        <button class="btn-reset" type="button" (click)="clearFilter()">Réinitialiser</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="spinner-container" role="status" aria-live="polite">
+      <div class="spinner-ring"></div>
+      <p class="spinner-label">Chargement en cours…</p>
+    </div>
+  }
+
+  <!-- Error -->
+  @if (errorMessage()) {
+    <div class="state-card error-card" role="alert">
+      <span class="state-icon">✕</span>
+      <p>{{ errorMessage() }}</p>
+      <button class="retry-btn" (click)="loadSoutenances()">↺ Réessayer</button>
+    </div>
+  }
+
+  <!-- Non planifiée -->
+  @if (!loading() && !errorMessage() && soutenances().length === 0) {
+    <div class="state-card empty-card" role="status" aria-live="polite">
+      <span class="empty-icon">📆</span>
+      <h3>Soutenance non planifiée</h3>
+      <p>Votre soutenance n'est pas encore planifiée.</p>
+      <p class="hint-text">Veuillez contacter votre chef de département pour plus d'informations.</p>
+    </div>
+  }
+
+  <!-- Soutenance cards -->
+  @if (!loading() && !errorMessage() && soutenances().length > 0) {
+    <div class="soutenances-list">
+      @for (soutenance of soutenances(); track soutenance.id) {
+        <div class="soutenance-card" [attr.aria-label]="'Soutenance ' + typeLabel(soutenance.type)">
+
+          <!-- Card header -->
+          <div class="card-header" [ngClass]="'header-' + soutenance.type.toLowerCase()">
+            <div class="header-left">
+              <span class="header-icon">🎓</span>
+              <div>
+                <p class="header-label-sm">Soutenance</p>
+                <p class="header-label-lg">
+                  <time [attr.datetime]="soutenance.dateSoutenance">
+                    {{ soutenance.dateSoutenance | date:'EEEE d MMMM yyyy' }}
+                  </time>
+                </p>
+              </div>
+            </div>
+            <span class="type-pill" [ngClass]="'pill-' + soutenance.type.toLowerCase()">
+              {{ typeLabel(soutenance.type) }}
+            </span>
+          </div>
+
+          <!-- Card body -->
+          <div class="card-body">
+
+            <!-- Section: Projet -->
+            <div class="section-block">
+              <p class="section-title">Projet</p>
+              <dl class="details-list">
+                <div class="detail-row">
+                  <dt><span class="detail-icon">👤</span> Étudiant</dt>
+                  <dd>{{ soutenance.nomEtudiant }}</dd>
+                </div>
+                <div class="detail-row">
+                  <dt><span class="detail-icon">📁</span> Titre du projet</dt>
+                  <dd class="dd-title">{{ soutenance.titreProjet }}</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Section: Logistique -->
+            <div class="section-block">
+              <p class="section-title">Logistique</p>
+              <dl class="details-list">
+                <div class="detail-row">
+                  <dt><span class="detail-icon">🕐</span> Horaire</dt>
+                  <dd>{{ soutenance.heureDebut }} – {{ soutenance.heureFin }}</dd>
+                </div>
+                <div class="detail-row">
+                  <dt><span class="detail-icon">🏛</span> Salle</dt>
+                  <dd>{{ soutenance.salle }}</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Section: Jury -->
+            <div class="section-block">
+              <p class="section-title">Jury</p>
+              <dl class="details-list">
+                <div class="detail-row">
+                  <dt><span class="detail-icon">🧑‍🏫</span> Encadrant</dt>
+                  <dd>{{ soutenance.nomEncadrant }}</dd>
+                </div>
+                <div class="detail-row">
+                  <dt><span class="detail-icon">📝</span> Rapporteur</dt>
+                  <dd>{{ soutenance.nomRapporteur }}</dd>
+                </div>
+                <div class="detail-row">
+                  <dt><span class="detail-icon">⚖️</span> Président du jury</dt>
+                  <dd>{{ soutenance.nomPresidentJury }}</dd>
+                </div>
+              </dl>
+            </div>
+
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+</section>

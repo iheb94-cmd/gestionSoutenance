@@ -1,0 +1,59 @@
+<nav class="navbar" role="navigation" aria-label="Navigation principale">
+  <div class="navbar__brand">
+    <a routerLink="/" class="navbar__logo" aria-label="Accueil — Gestion Soutenances">
+      Gestion Soutenances
+    </a>
+  </div>
+
+  <!-- Hamburger button (visible on mobile only) -->
+  <button
+    class="navbar__hamburger"
+    type="button"
+    [attr.aria-expanded]="menuOpen()"
+    aria-controls="navbar-menu"
+    aria-label="Ouvrir le menu de navigation"
+    (click)="toggleMenu()"
+  >
+    <span class="navbar__hamburger-bar"></span>
+    <span class="navbar__hamburger-bar"></span>
+    <span class="navbar__hamburger-bar"></span>
+  </button>
+
+  <!-- Navigation links -->
+  <div
+    id="navbar-menu"
+    class="navbar__menu"
+    [class.navbar__menu--open]="menuOpen()"
+  >
+    <ul class="navbar__links" role="list">
+      @for (link of navLinks(); track link.route) {
+        <li>
+          <a
+            [routerLink]="link.route"
+            routerLinkActive="navbar__link--active"
+            class="navbar__link"
+            (click)="closeMenu()"
+          >
+            {{ link.label }}
+          </a>
+        </li>
+      }
+    </ul>
+
+    @if (currentUser$ | async) {
+      <button
+        type="button"
+        class="navbar__logout"
+        (click)="logout()"
+        aria-label="Se déconnecter"
+      >
+        Déconnexion
+      </button>
+    }
+  </div>
+</nav>
+
+<!-- Page content -->
+<main class="main-content">
+  <router-outlet />
+</main>

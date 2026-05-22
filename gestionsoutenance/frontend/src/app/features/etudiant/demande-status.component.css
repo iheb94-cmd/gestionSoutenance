@@ -1,0 +1,503 @@
+/* ─── Design tokens (same system as demande-form) ───────────── */
+:host {
+  --c-bg:           #f7f6f3;
+  --c-surface:      #ffffff;
+  --c-border:       #e2ddd6;
+  --c-text:         #1a1a2e;
+  --c-text-muted:   #6b6b7b;
+  --c-accent:       #2c5f8a;
+  --c-accent-dk:    #1e4266;
+
+  /* Status colours */
+  --c-wait-bg:      #fffbeb;
+  --c-wait-border:  #fde68a;
+  --c-wait-text:    #92400e;
+  --c-wait-dot:     #f59e0b;
+
+  --c-ok-bg:        #f0fdf4;
+  --c-ok-border:    #bbf7d0;
+  --c-ok-text:      #14532d;
+  --c-ok-dot:       #22c55e;
+
+  --c-bad-bg:       #fef2f2;
+  --c-bad-border:   #fecaca;
+  --c-bad-text:     #991b1b;
+  --c-bad-dot:      #ef4444;
+
+  --c-error:        #991b1b;
+  --c-error-bg:     #fef2f2;
+
+  --radius:         10px;
+  --shadow-md:      0 4px 16px rgba(0,0,0,.08), 0 1px 4px rgba(0,0,0,.04);
+  --font-sans:      'DM Sans', 'Segoe UI', sans-serif;
+
+  display: block;
+  font-family: var(--font-sans);
+}
+
+/* ─── Layout ────────────────────────────────────────────────── */
+.demande-status-container {
+  min-height: 100vh;
+  background: var(--c-bg);
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+/* ─── Header ────────────────────────────────────────────────── */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 680px;
+  margin: 0 auto 2rem;
+}
+
+.header-accent {
+  flex-shrink: 0;
+  width: 4px;
+  height: 52px;
+  background: linear-gradient(180deg, var(--c-accent) 0%, #4a90c4 100%);
+  border-radius: 4px;
+  margin-top: 2px;
+}
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--c-text);
+  margin: 0 0 .35rem;
+}
+
+.page-subtitle {
+  font-size: .875rem;
+  color: var(--c-text-muted);
+  margin: 0;
+}
+
+/* ─── Loading ───────────────────────────────────────────────── */
+.spinner-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 4rem 0;
+}
+
+.spinner-ring {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--c-border);
+  border-top-color: var(--c-accent);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+
+.spinner-label {
+  color: var(--c-text-muted);
+  font-size: .875rem;
+  margin: 0;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ─── State cards (error / empty) ───────────────────────────── */
+.state-card {
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  padding: 2.5rem 2rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .75rem;
+  animation: fade-up .25s ease;
+}
+
+.state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.error-card .state-icon {
+  background: var(--c-error-bg);
+  color: var(--c-error);
+  border: 2px solid var(--c-bad-border);
+}
+
+.empty-card .empty-illustration {
+  margin-bottom: .5rem;
+}
+
+.empty-icon {
+  font-size: 2.5rem;
+}
+
+.state-card h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--c-text);
+  margin: 0;
+}
+
+.state-card p {
+  font-size: .875rem;
+  color: var(--c-text-muted);
+  margin: 0;
+  line-height: 1.6;
+}
+
+.retry-btn {
+  margin-top: .5rem;
+  padding: .5rem 1.25rem;
+  background: transparent;
+  border: 1.5px solid var(--c-error);
+  color: var(--c-error);
+  border-radius: 7px;
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: background .15s, color .15s;
+}
+
+.retry-btn:hover {
+  background: var(--c-error-bg);
+}
+
+/* ─── Main demande card ─────────────────────────────────────── */
+.demande-card {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  animation: fade-up .3s ease;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Card header (colored by status) ──────────────────────── */
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.75rem;
+  gap: 1rem;
+}
+
+.header-en_attente {
+  background: var(--c-wait-bg);
+  border-bottom: 1px solid var(--c-wait-border);
+}
+
+.header-acceptee {
+  background: var(--c-ok-bg);
+  border-bottom: 1px solid var(--c-ok-border);
+}
+
+.header-refusee {
+  background: var(--c-bad-bg);
+  border-bottom: 1px solid var(--c-bad-border);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: .875rem;
+}
+
+.status-icon-large {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.status-label-sm {
+  font-size: .72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--c-text-muted);
+  margin: 0 0 .1rem;
+}
+
+.status-label-lg {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--c-text);
+  margin: 0;
+}
+
+/* Status pill */
+.status-pill {
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: .3rem .85rem;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+
+.pill-en_attente {
+  background: #fef3c7;
+  color: var(--c-wait-text);
+  border: 1px solid var(--c-wait-border);
+}
+
+.pill-acceptee {
+  background: #dcfce7;
+  color: var(--c-ok-text);
+  border: 1px solid var(--c-ok-border);
+}
+
+.pill-refusee {
+  background: #fee2e2;
+  color: var(--c-bad-text);
+  border: 1px solid var(--c-bad-border);
+}
+
+/* ─── Card body ─────────────────────────────────────────────── */
+.card-body {
+  padding: 1.75rem;
+}
+
+.details-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.detail-row {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: .5rem 1rem;
+  align-items: baseline;
+  padding: .875rem 0;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.detail-row:last-child {
+  border-bottom: none;
+}
+
+.detail-row dt {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: .8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--c-text-muted);
+}
+
+.detail-icon {
+  font-size: .9rem;
+}
+
+.detail-row dd {
+  font-size: .9375rem;
+  color: var(--c-text);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.dd-title {
+  font-weight: 600;
+}
+
+/* ─── Progress track ────────────────────────────────────────── */
+.progress-track {
+  display: flex;
+  align-items: center;
+  padding: 1.25rem 1.75rem;
+  border-top: 1px solid var(--c-border);
+  background: #fafaf8;
+  gap: 0;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .35rem;
+  flex-shrink: 0;
+}
+
+.step span {
+  font-size: .7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--c-text-muted);
+  white-space: nowrap;
+}
+
+.step-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--c-border);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px var(--c-border);
+  transition: background .25s, box-shadow .25s;
+}
+
+.step-done .step-dot {
+  background: var(--c-accent);
+  box-shadow: 0 0 0 2px var(--c-accent);
+}
+
+.step-active .step-dot {
+  background: var(--c-wait-dot);
+  box-shadow: 0 0 0 2px var(--c-wait-dot);
+  animation: pulse-dot 1.4s ease infinite;
+}
+
+.step-warn .step-dot {
+  background: var(--c-bad-dot);
+  box-shadow: 0 0 0 2px var(--c-bad-dot);
+}
+
+.step-done span { color: var(--c-accent); }
+.step-warn span { color: var(--c-bad-text); }
+.step-active span { color: var(--c-wait-text); }
+
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 2px var(--c-wait-dot); }
+  50%       { box-shadow: 0 0 0 5px rgba(245, 158, 11, .25); }
+}
+
+.step-line {
+  flex: 1;
+  height: 2px;
+  background: var(--c-border);
+  margin-bottom: 1.2rem;
+  transition: background .25s;
+}
+
+.line-done { background: var(--c-accent); }
+.line-warn  { background: var(--c-bad-dot); }
+
+/* ─── Card footer ───────────────────────────────────────────── */
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.75rem;
+  border-top: 1px solid var(--c-border);
+}
+
+.footer-warn    { background: var(--c-bad-bg); }
+.footer-success { background: var(--c-ok-bg); }
+
+.footer-message {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  flex: 1;
+}
+
+.footer-icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  margin-top: .1rem;
+}
+
+.footer-message p {
+  font-size: .875rem;
+  color: var(--c-text-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ─── Action buttons ────────────────────────────────────────── */
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: .55rem 1.25rem;
+  border-radius: 8px;
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background .15s, transform .12s, box-shadow .15s;
+  font-family: var(--font-sans);
+}
+
+.action-btn.primary {
+  background: var(--c-accent);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(44, 95, 138, .25);
+}
+
+.action-btn.primary:hover {
+  background: var(--c-accent-dk);
+  transform: translateY(-1px);
+}
+
+.action-btn.warn {
+  background: var(--c-bad-text);
+  color: #fff;
+}
+
+.action-btn.warn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.action-btn.success {
+  background: #15803d;
+  color: #fff;
+}
+
+.action-btn.success:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+/* ─── Responsive ────────────────────────────────────────────── */
+@media (max-width: 560px) {
+  .detail-row {
+    grid-template-columns: 1fr;
+    gap: .2rem;
+  }
+
+  .card-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .action-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .progress-track {
+    padding: 1rem;
+  }
+
+  .step span {
+    font-size: .62rem;
+  }
+}

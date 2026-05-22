@@ -1,0 +1,49 @@
+.unauthorized-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 1rem;
+  background-color: #f5f5f5;
+}
+
+.unauthorized-card {
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  padding: 2rem 1rem;
+}
+
+.icon-wrapper {
+  margin-bottom: 1rem;
+}
+
+.lock-icon {
+  font-size: 4rem;
+  width: 4rem;
+  height: 4rem;
+  color: #e53935;
+}
+
+.title {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+  color: rgba(0, 0, 0, 0.87);
+}
+
+.subtitle {
+  font-size: 1rem;
+  color: rgba(0, 0, 0, 0.6);
+  margin: 0 0 2rem;
+}
+
+.back-btn {
+  min-width: 140px;
+}
+
+@media (max-width: 768px) {
+  .unauthorized-card {
+    box-shadow: none;
+  }
+}

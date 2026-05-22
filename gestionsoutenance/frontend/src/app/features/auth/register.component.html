@@ -1,0 +1,153 @@
+<div class="register-container">
+  <div class="register-card">
+
+    <div class="card-header">
+      <div class="header-accent"></div>
+      <div>
+        <h1 class="card-title">Inscription</h1>
+        <p class="card-subtitle">Créez votre compte étudiant</p>
+      </div>
+    </div>
+
+    <div class="card-body">
+
+      @if (errorMessage()) {
+        <div class="alert-error" role="alert">
+          <span class="alert-icon">!</span>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+        <!-- Nom / Prénom -->
+        <div class="form-row">
+          <div class="field-wrap">
+            <label class="field-label" for="reg-nom">Nom</label>
+            <input
+              class="field-input"
+              id="reg-nom"
+              formControlName="nom"
+              autocomplete="family-name"
+              [class.invalid]="form.controls.nom.invalid && form.controls.nom.touched"
+            />
+            @if (form.controls.nom.hasError('required') && form.controls.nom.touched) {
+              <span class="field-error">Le nom est obligatoire.</span>
+            }
+          </div>
+
+          <div class="field-wrap">
+            <label class="field-label" for="reg-prenom">Prénom</label>
+            <input
+              class="field-input"
+              id="reg-prenom"
+              formControlName="prenom"
+              autocomplete="given-name"
+              [class.invalid]="form.controls.prenom.invalid && form.controls.prenom.touched"
+            />
+            @if (form.controls.prenom.hasError('required') && form.controls.prenom.touched) {
+              <span class="field-error">Le prénom est obligatoire.</span>
+            }
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="field-wrap">
+          <label class="field-label" for="reg-email">Adresse e-mail</label>
+          <input
+            class="field-input"
+            id="reg-email"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            placeholder="exemple@domaine.com"
+            [class.invalid]="form.controls.email.invalid && form.controls.email.touched"
+          />
+          @if (form.controls.email.hasError('required') && form.controls.email.touched) {
+            <span class="field-error">L'adresse e-mail est obligatoire.</span>
+          } @else if (form.controls.email.hasError('email') && form.controls.email.touched) {
+            <span class="field-error">Veuillez saisir une adresse e-mail valide.</span>
+          }
+        </div>
+
+        <!-- Password -->
+        <div class="field-wrap">
+          <label class="field-label" for="reg-password">Mot de passe</label>
+          <div class="input-group">
+            <input
+              class="field-input"
+              id="reg-password"
+              [type]="hidePassword() ? 'password' : 'text'"
+              formControlName="password"
+              autocomplete="new-password"
+              [class.invalid]="form.controls.password.invalid && form.controls.password.touched"
+            />
+            <button
+              class="toggle-pwd"
+              type="button"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="hidePassword() ? 'Afficher le mot de passe' : 'Masquer le mot de passe'"
+            >
+              {{ hidePassword() ? '👁' : '🙈' }}
+            </button>
+          </div>
+          @if (form.controls.password.hasError('required') && form.controls.password.touched) {
+            <span class="field-error">Le mot de passe est obligatoire.</span>
+          } @else if (form.controls.password.hasError('minlength') && form.controls.password.touched) {
+            <span class="field-error">Le mot de passe doit contenir au moins 8 caractères.</span>
+          }
+        </div>
+
+        <!-- Filière -->
+        <div class="field-wrap">
+          <label class="field-label" for="reg-filiere">Filière <span class="optional">(optionnel)</span></label>
+          <div class="select-wrap">
+            <select class="field-input" id="reg-filiere" formControlName="filiere">
+              <option value="">— Aucune —</option>
+              @for (f of filieres; track f) {
+                <option [value]="f">{{ f }}</option>
+              }
+            </select>
+            <span class="select-arrow">▾</span>
+          </div>
+        </div>
+
+        <!-- Année d'étude -->
+        <div class="field-wrap">
+          <label class="field-label" for="reg-annee">Année d'étude <span class="optional">(optionnel)</span></label>
+          <div class="select-wrap">
+            <select class="field-input" id="reg-annee" formControlName="anneeEtude">
+              <option [ngValue]="null">— Aucune —</option>
+              @for (a of annees; track a) {
+                <option [ngValue]="a">Année {{ a }}</option>
+              }
+            </select>
+            <span class="select-arrow">▾</span>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button
+          class="submit-btn"
+          type="submit"
+          [disabled]="loading()"
+        >
+          @if (loading()) {
+            <span class="btn-spinner"></span>
+            Inscription en cours…
+          } @else {
+            S'inscrire
+          }
+        </button>
+
+      </form>
+    </div>
+
+    <div class="card-footer">
+      <span class="login-link">
+        Déjà un compte ? <a routerLink="/login">Se connecter</a>
+      </span>
+    </div>
+
+  </div>
+</div>

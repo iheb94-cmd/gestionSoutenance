@@ -1,0 +1,279 @@
+<section class="soutenance-management" aria-labelledby="soutenance-title">
+
+  <div class="page-header">
+    <div class="header-text">
+      <h2 id="soutenance-title" class="page-title">Gestion des soutenances</h2>
+      <p class="page-subtitle">Planifiez et gerez les soutenances de votre departement.</p>
+    </div>
+    <button class="btn-primary" (click)="openCreateForm()" [disabled]="showForm()" aria-label="Planifier une nouvelle soutenance">
+      + Nouvelle soutenance
+    </button>
+  </div>
+
+  <!-- Date filter -->
+  <div class="filter-card">
+    <form [formGroup]="filterForm" (ngSubmit)="applyFilter()" class="filter-form" aria-label="Filtrer les soutenances par date">
+      <div class="field-group">
+        <label class="field-label" for="dateFilter">Filtrer par date</label>
+        <input class="field-input" type="date" id="dateFilter" formControlName="dateFilter" aria-label="Date de soutenance" />
+      </div>
+      <div class="filter-actions">
+        <button type="submit" class="btn-filter">Filtrer</button>
+        <button type="button" class="btn-reset" (click)="clearFilter()">Reinitialiser</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Create / Edit form -->
+  @if (showForm()) {
+    <div class="form-card" role="region" [attr.aria-label]="editingId() ? 'Modifier la soutenance' : 'Creer une soutenance'">
+      <p class="form-card-title">{{ editingId() ? 'Modifier la soutenance' : 'Nouvelle soutenance' }}</p>
+      <form [formGroup]="soutenanceForm" (ngSubmit)="submitForm()" class="soutenance-form" novalidate>
+
+        <!-- Row 1: Type + Demande ID -->
+        <div class="form-row">
+          <div class="field-group">
+            <label class="field-label" for="form-type">Type de soutenance <span class="required">*</span></label>
+            <select class="field-select" formControlName="type" id="form-type">
+              @for (opt of typeOptions; track opt.value) {
+                <option [value]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+            @if (soutenanceForm.get('type')?.hasError('required') && soutenanceForm.get('type')?.touched) {
+              <span class="field-error">Le type est requis.</span>
+            }
+          </div>
+
+          @if (!editingId()) {
+            <div class="field-group">
+              <label class="field-label" for="form-demandeId">ID de la demande <span class="required">*</span></label>
+              <input class="field-input" type="number" formControlName="demandeId" id="form-demandeId" min="1" />
+              @if (soutenanceForm.get('demandeId')?.hasError('required') && soutenanceForm.get('demandeId')?.touched) {
+                <span class="field-error">L'ID de la demande est requis.</span>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Row 2: Date + Salle -->
+        <div class="form-row">
+          <div class="field-group">
+            <label class="field-label" for="form-date">Date <span class="required">*</span></label>
+            <input class="field-input" type="date" formControlName="date" id="form-date" />
+            @if (soutenanceForm.get('date')?.hasError('required') && soutenanceForm.get('date')?.touched) {
+              <span class="field-error">La date est requise.</span>
+            }
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="form-salle">Salle <span class="required">*</span></label>
+            <input class="field-input" type="text" formControlName="salle" id="form-salle" placeholder="ex: Salle A101" />
+            @if (soutenanceForm.get('salle')?.hasError('required') && soutenanceForm.get('salle')?.touched) {
+              <span class="field-error">La salle est requise.</span>
+            }
+          </div>
+        </div>
+
+        <!-- Row 3: Heure début + fin -->
+        <div class="form-row">
+          <div class="field-group">
+            <label class="field-label" for="form-heureDebut">Heure de debut <span class="required">*</span></label>
+            <input class="field-input" type="time" formControlName="heureDebut" id="form-heureDebut" />
+            @if (soutenanceForm.get('heureDebut')?.hasError('required') && soutenanceForm.get('heureDebut')?.touched) {
+              <span class="field-error">L'heure de debut est requise.</span>
+            }
+            @if (soutenanceForm.get('heureDebut')?.hasError('pattern') && soutenanceForm.get('heureDebut')?.touched) {
+              <span class="field-error">Format HH:mm requis.</span>
+            }
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="form-heureFin">Heure de fin <span class="required">*</span></label>
+            <input class="field-input" type="time" formControlName="heureFin" id="form-heureFin" />
+            @if (soutenanceForm.get('heureFin')?.hasError('required') && soutenanceForm.get('heureFin')?.touched) {
+              <span class="field-error">L'heure de fin est requise.</span>
+            }
+            @if (soutenanceForm.get('heureFin')?.hasError('pattern') && soutenanceForm.get('heureFin')?.touched) {
+              <span class="field-error">Format HH:mm requis.</span>
+            }
+          </div>
+        </div>
+
+        <!-- Row 4: Rapporteur + President -->
+        <div class="form-row">
+          <div class="field-group">
+            <label class="field-label" for="form-rapporteur">Rapporteur <span class="required">*</span></label>
+            <select class="field-select" formControlName="rapporteurId" id="form-rapporteur">
+              <option [value]="null" disabled>-- Selectionner --</option>
+              @for (ens of enseignants(); track ens.id) {
+                <option [value]="ens.id">{{ enseignantLabel(ens) }}</option>
+              }
+            </select>
+            @if (soutenanceForm.get('rapporteurId')?.hasError('required') && soutenanceForm.get('rapporteurId')?.touched) {
+              <span class="field-error">Le rapporteur est requis.</span>
+            }
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="form-presidentJury">President du jury <span class="required">*</span></label>
+            <select class="field-select" formControlName="presidentJuryId" id="form-presidentJury">
+              <option [value]="null" disabled>-- Selectionner --</option>
+              @for (ens of enseignants(); track ens.id) {
+                <option [value]="ens.id">{{ enseignantLabel(ens) }}</option>
+              }
+            </select>
+            @if (soutenanceForm.get('presidentJuryId')?.hasError('required') && soutenanceForm.get('presidentJuryId')?.touched) {
+              <span class="field-error">Le president du jury est requis.</span>
+            }
+          </div>
+        </div>
+
+        @if (formError()) {
+          <div class="alert-card alert-error" role="alert">
+            <span class="alert-icon">!</span>
+            <p>{{ formError() }}</p>
+          </div>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" [disabled]="formLoading()">
+            @if (formLoading()) {
+              <span class="btn-spinner"></span>
+              {{ editingId() ? 'Enregistrement...' : 'Creation...' }}
+            } @else {
+              {{ editingId() ? 'Enregistrer' : 'Creer' }}
+            }
+          </button>
+          <button type="button" class="btn-secondary" (click)="cancelForm()">Annuler</button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="spinner-container" role="status" aria-live="polite">
+      <div class="spinner-ring"></div>
+      <p>Chargement en cours...</p>
+    </div>
+  }
+
+  <!-- Error -->
+  @if (errorMessage()) {
+    <div class="state-card error-card" role="alert">
+      <span class="state-icon error-icon">!</span>
+      <p>{{ errorMessage() }}</p>
+    </div>
+  }
+
+  <!-- Empty -->
+  @if (!loading() && !errorMessage() && soutenances().length === 0) {
+    <div class="state-card empty-card">
+      <span class="state-icon">📅</span>
+      <h3>Aucune soutenance planifiee</h3>
+      <p>Cliquez sur "Nouvelle soutenance" pour en planifier une.</p>
+    </div>
+  }
+
+  <!-- Toast -->
+  @if (toastMessage()) {
+    <div class="toast" [ngClass]="toastType() === 'success' ? 'toast-success' : 'toast-error'" role="status" aria-live="polite">
+      {{ toastMessage() }}
+    </div>
+  }
+
+  <!-- Delete modal -->
+  @if (deleteModal()) {
+    <div class="modal-overlay" role="dialog" aria-modal="true" [attr.aria-label]="deleteModal()!.title">
+      <div class="modal-box">
+        <p class="modal-title">{{ deleteModal()!.title }}</p>
+        <p class="modal-message">{{ deleteModal()!.message }}</p>
+        @if (deleteModal()!.conflictError) {
+          <div class="alert-card alert-error" role="alert">
+            <span class="alert-icon">!</span>
+            <p>{{ deleteModal()!.conflictError }}</p>
+          </div>
+        }
+        <div class="modal-actions">
+          @if (!deleteModal()!.conflictError) {
+            <button class="btn-danger" (click)="confirmDeleteAction()">Supprimer</button>
+          }
+          <button class="btn-secondary" (click)="closeDeleteModal()">
+            {{ deleteModal()!.conflictError ? 'Fermer' : 'Annuler' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Table -->
+  @if (!loading() && !errorMessage() && soutenances().length > 0) {
+    <div class="table-wrap" role="region" aria-label="Tableau des soutenances" tabindex="0">
+      <table class="soutenances-table" aria-label="Liste des soutenances">
+        <thead>
+          <tr>
+            <th scope="col">Type</th>
+            <th scope="col">Date</th>
+            <th scope="col">Horaire</th>
+            <th scope="col">Salle</th>
+            <th scope="col">Etudiant / Projet</th>
+            <th scope="col">Jury</th>
+            <th scope="col" class="col-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of soutenances(); track s.id) {
+            <tr>
+              <td>
+                <span class="type-badge" [ngClass]="s.type === 'TECHNIQUE' ? 'badge-technique' : 'badge-finale'">
+                  {{ typeLabel(s.type) }}
+                </span>
+              </td>
+              <td>
+                <time [attr.datetime]="s.dateSoutenance">{{ s.dateSoutenance | date:'dd/MM/yyyy' }}</time>
+              </td>
+              <td class="cell-horaire">{{ s.heureDebut }} – {{ s.heureFin }}</td>
+              <td class="cell-salle">{{ s.salle }}</td>
+              <td>
+                <div class="etudiant-cell">
+                  <span class="etudiant-nom">{{ s.nomEtudiant }}</span>
+                  <span class="projet-titre">{{ s.titreProjet }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="jury-cell">
+                  <span class="jury-item"><span class="jury-role-label">Rap.</span> {{ s.nomRapporteur }}</span>
+                  <span class="jury-item"><span class="jury-role-label">Pres.</span> {{ s.nomPresidentJury }}</span>
+                </div>
+              </td>
+              <td class="col-actions">
+                <div class="action-buttons">
+                  <button
+                    class="icon-btn icon-btn-edit"
+                    (click)="openEditForm(s)"
+                    [disabled]="showForm() || isProcessing(s.id)"
+                    [attr.aria-label]="'Modifier la soutenance de ' + s.nomEtudiant"
+                    title="Modifier"
+                  >
+                    ✎
+                  </button>
+                  <button
+                    class="icon-btn icon-btn-delete"
+                    (click)="openDeleteModal(s)"
+                    [disabled]="showForm() || isProcessing(s.id)"
+                    [attr.aria-label]="'Supprimer la soutenance de ' + s.nomEtudiant"
+                    title="Supprimer"
+                  >
+                    @if (isProcessing(s.id)) {
+                      <span class="btn-spinner dark"></span>
+                    } @else {
+                      🗑
+                    }
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</section>

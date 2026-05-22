@@ -1,0 +1,274 @@
+/* ─── Design tokens (same as other components) ─── */
+:host {
+  --c-accent:      #2c5f8a;
+  --c-accent-light:#e8f0f7;
+  --c-text:        #1a2533;
+  --c-muted:       #6b7a8d;
+  --c-border:      #dde3ea;
+  --c-surface:     #ffffff;
+  --c-bg:          #f4f6f9;
+  --c-green:       #1a7f4e;
+  --c-green-bg:    #e6f4ee;
+  --c-amber:       #a05c00;
+  --c-amber-bg:    #fef3e0;
+  --c-red:         #b91c1c;
+  --c-red-bg:      #fde8e8;
+  --radius:        10px;
+  --shadow:        0 2px 12px rgba(44,95,138,.10);
+}
+
+/* ─── Layout ─── */
+.stats-dashboard {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--c-text);
+}
+
+/* ─── Page header ─── */
+.page-header {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-left: 1rem;
+  margin-bottom: 2rem;
+}
+.header-accent {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: var(--c-accent);
+  border-radius: 4px;
+}
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--c-accent);
+  margin: 0 0 .25rem;
+}
+.page-subtitle {
+  font-size: .9rem;
+  color: var(--c-muted);
+  margin: 0;
+}
+
+/* ─── Refresh button ─── */
+.refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .5rem 1rem;
+  background: var(--c-surface);
+  border: 1.5px solid var(--c-accent);
+  color: var(--c-accent);
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .18s, color .18s;
+  flex-shrink: 0;
+}
+.refresh-btn:hover:not(:disabled) {
+  background: var(--c-accent);
+  color: #fff;
+}
+.refresh-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+.refresh-icon {
+  font-size: 1rem;
+  display: inline-block;
+  transition: transform .3s;
+}
+.refresh-icon.spinning {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── Spinner ─── */
+.spinner-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 4rem 0;
+  color: var(--c-muted);
+}
+.spinner-ring {
+  width: 44px; height: 44px;
+  border: 4px solid var(--c-border);
+  border-top-color: var(--c-accent);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+
+/* ─── State cards ─── */
+.state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .75rem;
+  padding: 2.5rem 2rem;
+  border-radius: var(--radius);
+  text-align: center;
+  font-size: .95rem;
+}
+.state-icon {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+.error-card  { background: var(--c-red-bg);   color: var(--c-red); }
+.empty-card  { background: var(--c-bg);        color: var(--c-muted); }
+.error-icon  { font-weight: 700; }
+
+.retry-btn {
+  margin-top: .5rem;
+  padding: .45rem 1.2rem;
+  background: var(--c-red);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity .18s;
+}
+.retry-btn:hover { opacity: .85; }
+
+/* ─── KPI row ─── */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+.kpi-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .25rem;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.kpi-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--c-accent);
+  line-height: 1;
+}
+.kpi-taux .kpi-value { color: var(--c-green); }
+.kpi-label {
+  font-size: .78rem;
+  color: var(--c-muted);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+/* ─── Table ─── */
+.table-wrap {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow-x: auto;
+  margin-bottom: 1rem;
+}
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .9rem;
+}
+.stats-table thead {
+  background: var(--c-accent-light);
+}
+.stats-table th {
+  padding: .85rem 1rem;
+  text-align: left;
+  font-size: .78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--c-accent);
+  white-space: nowrap;
+}
+.stats-table td {
+  padding: .8rem 1rem;
+  border-top: 1px solid var(--c-border);
+  color: var(--c-text);
+}
+.stats-table tbody tr:hover td {
+  background: var(--c-bg);
+}
+.num-col { text-align: right; }
+
+/* ─── Dept cell ─── */
+.cell-dept {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  font-weight: 500;
+}
+.dept-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--c-accent);
+  flex-shrink: 0;
+}
+
+/* ─── Summary row (tfoot) ─── */
+.summary-row td {
+  background: var(--c-accent-light);
+  border-top: 2px solid var(--c-accent);
+  font-weight: 600;
+}
+
+/* ─── Taux badges ─── */
+.taux-badge {
+  display: inline-block;
+  padding: .2rem .55rem;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+.taux-badge.high   { background: var(--c-green-bg); color: var(--c-green); }
+.taux-badge.medium { background: var(--c-amber-bg); color: var(--c-amber); }
+.taux-badge.low    { background: var(--c-red-bg);   color: var(--c-red);   }
+
+/* ─── Legend ─── */
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: .5rem .25rem;
+  font-size: .82rem;
+  color: var(--c-muted);
+  flex-wrap: wrap;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 700px) {
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .page-header { flex-direction: column; }
+  .refresh-btn { align-self: flex-start; }
+}
+@media (max-width: 480px) {
+  .kpi-row { grid-template-columns: 1fr 1fr; }
+}

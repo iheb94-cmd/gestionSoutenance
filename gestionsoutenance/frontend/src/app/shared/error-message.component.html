@@ -1,0 +1,6 @@
+@if (errorMessage()) {
+  <div class="error-message" role="alert" aria-live="polite">
+    <mat-icon class="error-icon" aria-hidden="true">error_outline</mat-icon>
+    <span>{{ errorMessage() }}</span>
+  </div>
+}

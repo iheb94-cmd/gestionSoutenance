@@ -1,0 +1,172 @@
+<section class="demande-form-container" aria-labelledby="demande-form-title">
+
+  <div class="page-header">
+    <div class="header-accent"></div>
+    <div class="header-text">
+      <h2 id="demande-form-title" class="page-title">Soumettre une demande d'encadrement</h2>
+      <p class="page-subtitle">Remplissez le formulaire ci-dessous pour envoyer votre demande à un enseignant.</p>
+    </div>
+  </div>
+
+  @if (conflictMessage()) {
+    <div class="alert alert-warn" role="alert" aria-live="assertive">
+      <span class="alert-icon">⚠</span>
+      <span>{{ conflictMessage() }}</span>
+    </div>
+  }
+
+  @if (generalError()) {
+    <div class="alert alert-error" role="alert" aria-live="assertive">
+      <span class="alert-icon">✕</span>
+      <span>{{ generalError() }}</span>
+    </div>
+  }
+
+  <div class="form-card">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate aria-label="Formulaire de demande d'encadrement">
+
+      <div class="form-grid">
+
+        <!-- Enseignant -->
+        <div class="field-group field-full">
+          <label class="field-label" for="enseignantId">
+            Enseignant <span class="required">*</span>
+          </label>
+          <div class="select-wrapper">
+            <select class="field-select" formControlName="enseignantId" id="enseignantId">
+              <option value="" disabled>— Sélectionner un enseignant —</option>
+              @for (e of enseignants(); track e.id) {
+                <option [value]="e.id">
+                  {{ e.prenom }} {{ e.nom }} — {{ e.nbEtudiantsEncadres }}/5 étudiants
+                </option>
+              }
+            </select>
+            <span class="select-arrow">▾</span>
+          </div>
+          @if (form.get('enseignantId')?.hasError('required') && form.get('enseignantId')?.touched) {
+            <span class="field-error">Veuillez sélectionner un enseignant.</span>
+          }
+        </div>
+
+        <!-- Nom binome 1 -->
+        <div class="field-group">
+          <label class="field-label" for="nomBinome1">
+            Binôme 1 <span class="required">*</span>
+          </label>
+          <input
+            class="field-input"
+            id="nomBinome1"
+            formControlName="nomBinome1"
+            autocomplete="name"
+            placeholder="Nom et prénom du premier membre"
+          />
+          @if (form.get('nomBinome1')?.hasError('required') && form.get('nomBinome1')?.touched) {
+            <span class="field-error">Ce champ est obligatoire.</span>
+          }
+        </div>
+
+        <!-- Nom binome 2 -->
+        <div class="field-group">
+          <label class="field-label" for="nomBinome2">
+            Binôme 2 <span class="optional">(optionnel)</span>
+          </label>
+          <input
+            class="field-input"
+            id="nomBinome2"
+            formControlName="nomBinome2"
+            autocomplete="name"
+            placeholder="Nom et prénom du second membre"
+          />
+        </div>
+
+        <!-- Titre projet -->
+        <div class="field-group field-full">
+          <label class="field-label" for="titreProjet">
+            Titre du projet <span class="required">*</span>
+          </label>
+          <input
+            class="field-input"
+            id="titreProjet"
+            formControlName="titreProjet"
+            maxlength="500"
+            placeholder="Titre de votre projet PFE"
+          />
+          <div class="field-meta">
+            @if (form.get('titreProjet')?.hasError('required') && form.get('titreProjet')?.touched) {
+              <span class="field-error">Ce champ est obligatoire.</span>
+            }
+            @if (form.get('titreProjet')?.hasError('maxlength') && form.get('titreProjet')?.touched) {
+              <span class="field-error">Le titre ne doit pas dépasser 500 caractères.</span>
+            }
+            <span class="char-count">{{ form.get('titreProjet')?.value?.length ?? 0 }} / 500</span>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="field-group field-full">
+          <label class="field-label" for="descriptionProjet">
+            Description du projet <span class="optional">(optionnel)</span>
+          </label>
+          <textarea
+            class="field-textarea"
+            id="descriptionProjet"
+            formControlName="descriptionProjet"
+            rows="4"
+            placeholder="Décrivez brièvement votre projet PFE…"
+          ></textarea>
+        </div>
+
+        <!-- Photo upload -->
+        <div class="field-group field-full" role="group" aria-labelledby="photo-label">
+          <label id="photo-label" class="field-label">
+            Photo <span class="optional">(JPEG/PNG, max 2 Mo)</span>
+          </label>
+          <div class="file-upload-wrapper" [class.has-file]="selectedFileName()">
+            <button type="button" class="file-btn" (click)="photoInput.click()">
+              <span class="file-icon">↑</span>
+              Choisir un fichier
+            </button>
+            <span class="file-name" aria-live="polite">
+              {{ selectedFileName() || 'Aucun fichier sélectionné' }}
+            </span>
+            <input
+              #photoInput
+              type="file"
+              accept="image/jpeg,image/png"
+              (change)="onFileChange($event)"
+              class="hidden-input"
+              aria-label="Sélectionner une photo JPEG ou PNG de maximum 2 Mo"
+            />
+          </div>
+          @if (form.get('photo')?.errors?.['invalidType'] && form.get('photo')?.touched) {
+            <span class="field-error" role="alert">{{ form.get('photo')?.errors?.['invalidType'] }}</span>
+          }
+          @if (form.get('photo')?.errors?.['tooLarge'] && form.get('photo')?.touched) {
+            <span class="field-error" role="alert">{{ form.get('photo')?.errors?.['tooLarge'] }}</span>
+          }
+        </div>
+
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <a class="cancel-btn" routerLink="/etudiant">Annuler</a>
+        <button
+          class="submit-btn"
+          type="submit"
+          [disabled]="form.invalid || submitting()"
+          [attr.aria-busy]="submitting()"
+        >
+          @if (submitting()) {
+            <span class="btn-spinner"></span>
+            Envoi en cours…
+          } @else {
+            Soumettre la demande →
+          }
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+</section>
